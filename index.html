@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ConvertX – Unit Converter</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+    /* ══════════════════════════════════════════
+       CSS VARIABLES – LIGHT & DARK
+    ══════════════════════════════════════════ */
+    :root {
+      --bg-from: #e8eaf6;
+      --bg-to:   #fce4ec;
+      --bg-mid:  #f3e5f5;
+      --glass-bg: rgba(255,255,255,0.55);
+      --glass-border: rgba(255,255,255,0.75);
+      --glass-shadow: rgba(120,100,180,0.12);
+      --card-bg: rgba(255,255,255,0.45);
+      --card-hover: rgba(255,255,255,0.68);
+      --text-primary: #1a1a2e;
+      --text-secondary: #5a5a7a;
+      --text-muted: #9090b0;
+      --accent: #7c3aed;
+      --accent2: #ec4899;
+      --accent-light: rgba(124,58,237,0.12);
+      --accent-mid: rgba(124,58,237,0.22);
+      --input-bg: rgba(255,255,255,0.6);
+      --input-border: rgba(255,255,255,0.8);
+      --input-focus: rgba(124,58,237,0.4);
+      --btn-bg: linear-gradient(135deg,#7c3aed,#ec4899);
+      --swap-bg: rgba(255,255,255,0.7);
+      --tag-bg: rgba(124,58,237,0.1);
+      --tag-color: #7c3aed;
+      --result-bg: rgba(124,58,237,0.07);
+      --recent-bg: rgba(255,255,255,0.38);
+      --scrollbar: rgba(124,58,237,0.3);
+      --nav-bg: rgba(255,255,255,0.4);
+    }
+
+    [data-theme="dark"] {
+      --bg-from: #0f0c29;
+      --bg-to:   #1a0533;
+      --bg-mid:  #130f2e;
+      --glass-bg: rgba(255,255,255,0.06);
+      --glass-border: rgba(255,255,255,0.12);
+      --glass-shadow: rgba(0,0,0,0.4);
+      --card-bg: rgba(255,255,255,0.05);
+      --card-hover: rgba(255,255,255,0.1);
+      --text-primary: #f0eeff;
+      --text-secondary: #b0a8d8;
+      --text-muted: #6a6490;
+      --accent: #a78bfa;
+      --accent2: #f472b6;
+      --accent-light: rgba(167,139,250,0.12);
+      --accent-mid: rgba(167,139,250,0.22);
+      --input-bg: rgba(255,255,255,0.07);
+      --input-border: rgba(255,255,255,0.14);
+      --input-focus: rgba(167,139,250,0.45);
+      --btn-bg: linear-gradient(135deg,#7c3aed,#db2777);
+      --swap-bg: rgba(255,255,255,0.08);
+      --tag-bg: rgba(167,139,250,0.15);
+      --tag-color: #a78bfa;
+      --result-bg: rgba(167,139,250,0.08);
+      --recent-bg: rgba(255,255,255,0.04);
+      --scrollbar: rgba(167,139,250,0.3);
+      --nav-bg: rgba(15,12,41,0.6);
+    }
+
+    /* ══════════════════════════════════════════
+       RESET & BASE
+    ══════════════════════════════════════════ */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--bg-from) 0%, var(--bg-mid) 50%, var(--bg-to) 100%);
+      min-height: 100vh;
+      color: var(--text-primary);
+      transition: background .5s, color .3s;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 3px; }
+
+    /* ══════════════════════════════════════════
+       ANIMATED BG BLOBS
+    ══════════════════════════════════════════ */
+    .bg-blobs {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none; overflow: hidden;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: .35;
+      animation: blobFloat 12s ease-in-out infinite;
+    }
+    .blob-1 { width:420px; height:420px; background:#a78bfa; top:-100px; left:-120px; animation-delay:0s; }
+    .blob-2 { width:320px; height:320px; background:#f472b6; top:40%; right:-100px; animation-delay:-4s; }
+    .blob-3 { width:260px; height:260px; background:#60a5fa; bottom:-80px; left:30%; animation-delay:-8s; }
+    .blob-4 { width:200px; height:200px; background:#34d399; top:60%; left:10%; animation-delay:-2s; }
+
+    @keyframes blobFloat {
+      0%,100% { transform: translate(0,0) scale(1); }
+      33%      { transform: translate(30px,-20px) scale(1.05); }
+      66%      { transform: translate(-20px,30px) scale(.97); }
+    }
+
+    /* ══════════════════════════════════════════
+       GLASS MIXIN UTILITY
+    ══════════════════════════════════════════ */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(1.6);
+      -webkit-backdrop-filter: blur(20px) saturate(1.6);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 40px var(--glass-shadow);
+    }
+
+    /* ══════════════════════════════════════════
+       NAVBAR
+    ══════════════════════════════════════════ */
+    nav {
+      position: fixed; top:0; left:0; right:0;
+      z-index: 1000;
+      background: var(--nav-bg);
+      backdrop-filter: blur(20px) saturate(1.6);
+      -webkit-backdrop-filter: blur(20px) saturate(1.6);
+      border-bottom: 1px solid var(--glass-border);
+      padding: .9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background .3s;
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: .5rem;
+      font-size: 1.5rem; font-weight: 900; letter-spacing: -1px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-logo svg { width:28px; height:28px; flex-shrink:0; }
+
+    .nav-right { display:flex; align-items:center; gap:.8rem; }
+
+    /* Search bar nav */
+    .nav-search {
+      display: flex; align-items: center;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 999px;
+      padding: .4rem .9rem;
+      gap: .4rem;
+      transition: all .3s;
+    }
+    .nav-search:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+    .nav-search input {
+      background: transparent; border:none; outline:none;
+      font-size: .85rem; color: var(--text-primary);
+      width: 140px; font-family: 'Inter', sans-serif;
+    }
+    .nav-search input::placeholder { color: var(--text-muted); }
+    .nav-search svg { color: var(--text-muted); width:15px; height:15px; flex-shrink:0; }
+
+    /* Dark mode toggle */
+    .toggle-btn {
+      width: 48px; height:26px;
+      background: var(--swap-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      cursor: pointer;
+      position: relative;
+      transition: all .3s;
+      flex-shrink:0;
+    }
+    .toggle-btn::after {
+      content:'';
+      position:absolute;
+      width:20px; height:20px;
+      background: linear-gradient(135deg,var(--accent),var(--accent2));
+      border-radius: 50%;
+      top:2px; left:2px;
+      transition: transform .3s;
+    }
+    [data-theme="dark"] .toggle-btn::after { transform: translateX(22px); }
+
+    /* ══════════════════════════════════════════
+       MAIN LAYOUT
+    ══════════════════════════════════════════ */
+    main {
+      position: relative; z-index: 1;
+      padding: 100px 1rem 3rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ══════════════════════════════════════════
+       HERO HEADER
+    ══════════════════════════════════════════ */
+    .hero {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      animation: fadeInDown .7s ease both;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem,6vw,3.8rem);
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 60%, #f97316 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      margin-top:.7rem;
+      font-size: clamp(.95rem,2vw,1.15rem);
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    /* ══════════════════════════════════════════
+       CATEGORY TABS
+    ══════════════════════════════════════════ */
+    .categories-wrap {
+      margin-bottom: 1.8rem;
+      animation: fadeInUp .7s ease both .1s;
+    }
+
+    .categories-scroll {
+      display: flex;
+      gap: .55rem;
+      overflow-x: auto;
+      padding-bottom: .5rem;
+      scrollbar-width: none;
+    }
+    .categories-scroll::-webkit-scrollbar { display:none; }
+
+    .cat-btn {
+      display: flex; align-items: center; gap: .4rem;
+      padding: .5rem 1.1rem;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      cursor: pointer;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: all .25s;
+      font-family: 'Inter', sans-serif;
+    }
+    .cat-btn:hover {
+      background: var(--card-hover);
+      color: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .cat-btn.active {
+      background: linear-gradient(135deg,var(--accent),var(--accent2));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 20px rgba(124,58,237,.35);
+    }
+    .cat-btn .cat-icon { font-size:1rem; }
+
+    /* ══════════════════════════════════════════
+       CONVERTER CARD
+    ══════════════════════════════════════════ */
+    .converter-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(1.8);
+      -webkit-backdrop-filter: blur(28px) saturate(1.8);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 16px 60px var(--glass-shadow), 0 2px 0 rgba(255,255,255,.5) inset;
+      border-radius: 28px;
+      padding: 2rem;
+      margin-bottom: 1.8rem;
+      animation: fadeInUp .7s ease both .2s;
+      transition: box-shadow .3s;
+    }
+    .converter-card:hover {
+      box-shadow: 0 24px 80px var(--glass-shadow), 0 2px 0 rgba(255,255,255,.5) inset;
+    }
+
+    .card-header {
+      display: flex; align-items: center; gap: .7rem;
+      margin-bottom: 1.8rem;
+    }
+    .card-header-icon {
+      width: 44px; height:44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg,var(--accent),var(--accent2));
+      display: flex; align-items:center; justify-content:center;
+      font-size:1.3rem;
+      box-shadow: 0 4px 16px rgba(124,58,237,.35);
+      flex-shrink:0;
+    }
+    .card-header-text h2 {
+      font-size: 1.15rem; font-weight: 700;
+    }
+    .card-header-text span {
+      font-size: .78rem; color: var(--text-muted);
+    }
+
+    /* Input row */
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 1rem;
+      align-items: end;
+      margin-bottom: 1.3rem;
+    }
+
+    .field-group { display:flex; flex-direction:column; gap:.5rem; }
+    .field-label {
+      font-size: .75rem; font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    .glass-input {
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 14px;
+      padding: .85rem 1.1rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: all .3s;
+      width: 100%;
+    }
+    .glass-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+      background: rgba(255,255,255,0.75);
+    }
+    [data-theme="dark"] .glass-input:focus { background: rgba(255,255,255,0.1); }
+
+    .glass-select {
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 14px;
+      padding: .75rem 1rem;
+      font-size: .9rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: all .3s;
+      width: 100%;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239090b0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.5rem;
+    }
+    .glass-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+    .glass-select option { background: #fff; color: #1a1a2e; }
+    [data-theme="dark"] .glass-select option { background: #1a1535; color: #f0eeff; }
+
+    /* Swap button */
+    .swap-col { display:flex; align-items:flex-end; padding-bottom:0; }
+    .swap-btn {
+      width: 46px; height:46px;
+      border-radius: 14px;
+      background: var(--swap-bg);
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
+      display: flex; align-items:center; justify-content:center;
+      transition: all .3s;
+      flex-shrink:0;
+    }
+    .swap-btn:hover {
+      background: linear-gradient(135deg,var(--accent),var(--accent2));
+      border-color: transparent;
+      transform: rotate(180deg) scale(1.1);
+      box-shadow: 0 4px 20px rgba(124,58,237,.4);
+    }
+    .swap-btn svg { width:18px; height:18px; color: var(--text-secondary); transition: color .3s; }
+    .swap-btn:hover svg { color:#fff; }
+
+    /* Result box */
+    .result-box {
+      background: var(--result-bg);
+      border: 1px solid var(--accent-mid);
+      border-radius: 16px;
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.3rem;
+      min-height: 64px;
+      transition: all .3s;
+    }
+    .result-box:hover { box-shadow: 0 4px 20px var(--accent-light); }
+
+    .result-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: -1px;
+      word-break: break-all;
+    }
+    .result-unit {
+      font-size: .85rem; color: var(--text-muted); font-weight: 500; margin-top:.2rem;
+    }
+    .result-placeholder {
+      font-size: 1rem; color: var(--text-muted); font-style: italic;
+    }
+
+    .copy-btn {
+      background: var(--swap-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: .5rem .8rem;
+      cursor: pointer;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      transition: all .25s;
+      display: flex; align-items: center; gap:.35rem;
+      flex-shrink:0;
+      white-space: nowrap;
+    }
+    .copy-btn:hover { background: var(--accent); color:#fff; border-color:transparent; transform:scale(1.05); }
+    .copy-btn svg { width:14px; height:14px; }
+
+    /* Action buttons */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: .75rem;
+      align-items: center;
+    }
+
+    .btn-convert {
+      padding: .85rem 1.5rem;
+      border-radius: 14px;
+      border: none;
+      background: var(--btn-bg);
+      color: #fff;
+      font-weight: 700;
+      font-size: .95rem;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all .3s;
+      box-shadow: 0 4px 20px rgba(124,58,237,.35);
+      display: flex; align-items:center; justify-content:center; gap:.5rem;
+    }
+    .btn-convert:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,58,237,.5); }
+    .btn-convert:active { transform: translateY(0); }
+
+    .btn-clear {
+      padding: .85rem 1.5rem;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: var(--swap-bg);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: .95rem;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all .3s;
+      display: flex; align-items:center; justify-content:center; gap:.5rem;
+    }
+    .btn-clear:hover { border-color: #ef4444; color:#ef4444; background: rgba(239,68,68,.08); transform:translateY(-2px); }
+
+    .fav-btn {
+      width:46px; height:46px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: var(--swap-bg);
+      cursor: pointer;
+      display: flex; align-items:center; justify-content:center;
+      transition: all .3s;
+      font-size: 1.2rem;
+    }
+    .fav-btn:hover { transform: scale(1.1); border-color: #f59e0b; }
+    .fav-btn.active { background: rgba(245,158,11,.15); border-color: #f59e0b; }
+
+    /* ══════════════════════════════════════════
+       FORMULA NOTE
+    ══════════════════════════════════════════ */
+    .formula-note {
+      font-size: .78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: .8rem;
+      min-height:1rem;
+    }
+
+    /* ══════════════════════════════════════════
+       BOTTOM GRID (Recent + Favorites)
+    ══════════════════════════════════════════ */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      animation: fadeInUp .7s ease both .35s;
+    }
+
+    .panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(1.6);
+      -webkit-backdrop-filter: blur(20px) saturate(1.6);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px var(--glass-shadow);
+      border-radius: 22px;
+      padding: 1.5rem;
+    }
+
+    .panel-title {
+      font-size: .85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      display: flex; align-items:center; gap:.5rem;
+    }
+    .panel-title svg { width:16px; height:16px; color:var(--accent); }
+
+    .empty-msg {
+      text-align:center;
+      color: var(--text-muted);
+      font-size: .82rem;
+      padding: 1rem 0;
+    }
+    .empty-msg .empty-icon { font-size: 2rem; margin-bottom:.4rem; }
+
+    /* Recent item */
+    .recent-item, .fav-item {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .65rem .9rem;
+      border-radius: 12px;
+      background: var(--recent-bg);
+      border: 1px solid transparent;
+      margin-bottom: .5rem;
+      cursor: pointer;
+      transition: all .25s;
+      font-size:.83rem;
+    }
+    .recent-item:hover, .fav-item:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      transform: translateX(4px);
+    }
+    .recent-item:last-child, .fav-item:last-child { margin-bottom:0; }
+
+    .ri-icon {
+      width:32px; height:32px; border-radius:10px;
+      background: linear-gradient(135deg,var(--accent),var(--accent2));
+      display:flex; align-items:center; justify-content:center;
+      font-size:.9rem; flex-shrink:0;
+    }
+    .ri-info { flex:1; min-width:0; }
+    .ri-val { font-weight: 600; color: var(--text-primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ri-meta { color: var(--text-muted); font-size:.75rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+    .ri-actions { display:flex; gap:.3rem; flex-shrink:0; }
+    .ri-action {
+      background:none; border:none; cursor:pointer;
+      color:var(--text-muted); font-size:.85rem; padding:.2rem;
+      border-radius:6px; transition: color .2s;
+    }
+    .ri-action:hover { color:var(--accent2); }
+
+    /* ══════════════════════════════════════════
+       TOAST NOTIFICATION
+    ══════════════════════════════════════════ */
+    #toast {
+      position: fixed;
+      bottom: 2rem; left:50%; transform: translateX(-50%) translateY(80px);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: .7rem 1.5rem;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      box-shadow: 0 8px 30px rgba(0,0,0,.15);
+      z-index: 9999;
+      transition: transform .4s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+      opacity:0;
+      white-space: nowrap;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity:1; }
+
+    /* ══════════════════════════════════════════
+       CURRENCY NOTE BANNER
+    ══════════════════════════════════════════ */
+    .currency-note {
+      display:none;
+      background: rgba(245,158,11,.1);
+      border: 1px solid rgba(245,158,11,.3);
+      border-radius: 12px;
+      padding: .7rem 1rem;
+      font-size: .8rem;
+      color: #d97706;
+      margin-bottom: 1rem;
+      display:flex;
+      align-items:center;
+      gap:.5rem;
+    }
+
+    /* ══════════════════════════════════════════
+       ANIMATIONS
+    ══════════════════════════════════════════ */
+    @keyframes fadeInDown {
+      from { opacity:0; transform:translateY(-20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity:0; transform:translateY(24px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes popIn {
+      0%   { transform:scale(.8); opacity:0; }
+      70%  { transform:scale(1.05); }
+      100% { transform:scale(1); opacity:1; }
+    }
+    .pop { animation: popIn .35s cubic-bezier(.34,1.56,.64,1) both; }
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════ */
+    @media (max-width: 700px) {
+      .input-row { grid-template-columns:1fr; }
+      .swap-col { justify-content:center; }
+      .swap-btn { transform:rotate(90deg); }
+      .swap-btn:hover { transform:rotate(270deg) scale(1.1); }
+      .action-row { grid-template-columns:1fr 1fr; }
+      .fav-btn { display:none; }
+      .bottom-grid { grid-template-columns:1fr; }
+      nav { padding:.75rem 1rem; }
+      .nav-search { display:none; }
+      .converter-card { padding:1.4rem; }
+    }
+
+    @media (min-width:701px) and (max-width:900px) {
+      .bottom-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+
+  <!-- Animated blobs -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-logo">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="32" height="32" rx="10" fill="url(#logoGrad)"/>
+        <path d="M8 16h10M14 12l4 4-4 4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <defs>
+          <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#7c3aed"/>
+            <stop offset="1" stop-color="#ec4899"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      ConvertX
+    </div>
+
+    <div class="nav-right">
+      <div class="nav-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="globalSearch" placeholder="Search category…" oninput="filterCategories(this.value)"/>
+      </div>
+      <button class="toggle-btn" id="themeToggle" title="Toggle dark mode" onclick="toggleTheme()"></button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- HERO -->
+    <div class="hero">
+      <h1>ConvertX</h1>
+      <p>Convert units quickly and easily — fast, accurate & beautiful.</p>
+    </div>
+
+    <!-- CATEGORY TABS -->
+    <div class="categories-wrap">
+      <div class="categories-scroll" id="catScroll">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+
+    <!-- CONVERTER CARD -->
+    <div class="converter-card">
+      <!-- Header -->
+      <div class="card-header">
+        <div class="card-header-icon" id="cardIcon">📏</div>
+        <div class="card-header-text">
+          <h2 id="cardTitle">Length</h2>
+          <span id="cardSub">Select units and enter a value</span>
+        </div>
+      </div>
+
+      <!-- Currency note -->
+      <div class="currency-note" id="currencyNote" style="display:none">
+        ⚠️ Currency rates are approximate fixed rates for demo purposes. For live rates, connect a real API.
+      </div>
+
+      <!-- Input Row -->
+      <div class="input-row">
+        <div class="field-group">
+          <div class="field-label">Value</div>
+          <input class="glass-input" type="number" id="inputVal" placeholder="Enter value…" oninput="realtimeConvert()"/>
+          <select class="glass-select" id="fromUnit" onchange="realtimeConvert()"></select>
+        </div>
+
+        <div class="swap-col">
+          <button class="swap-btn" onclick="swapUnits()" title="Swap units">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+              <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">Result</div>
+          <input class="glass-input" type="number" id="outputVal" placeholder="Result…" readonly style="cursor:default; opacity:.9"/>
+          <select class="glass-select" id="toUnit" onchange="realtimeConvert()"></select>
+        </div>
+      </div>
+
+      <!-- Result Box -->
+      <div class="result-box" id="resultBox">
+        <div>
+          <div class="result-placeholder" id="resultPlaceholder">Your result will appear here…</div>
+          <div style="display:none" id="resultDisplay">
+            <div class="result-value" id="resultValue"></div>
+            <div class="result-unit" id="resultUnit"></div>
+          </div>
+        </div>
+        <button class="copy-btn" id="copyBtn" onclick="copyResult()" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          Copy
+        </button>
+      </div>
+
+      <!-- Formula -->
+      <div class="formula-note" id="formulaNote"></div>
+
+      <!-- Action Row -->
+      <div class="action-row" style="margin-top:1rem">
+        <button class="btn-convert" onclick="doConvert()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          Convert
+        </button>
+        <button class="btn-clear" onclick="clearAll()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>
+          </svg>
+          Clear
+        </button>
+        <button class="fav-btn" id="favBtn" onclick="toggleFavorite()" title="Add to favorites">⭐</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM GRID -->
+    <div class="bottom-grid">
+      <!-- Recent -->
+      <div class="panel">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          Recent Conversions
+        </div>
+        <div id="recentList">
+          <div class="empty-msg"><div class="empty-icon">🕐</div>No recent conversions yet.</div>
+        </div>
+      </div>
+
+      <!-- Favorites -->
+      <div class="panel">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          Favorite Conversions
+        </div>
+        <div id="favList">
+          <div class="empty-msg"><div class="empty-icon">⭐</div>No favorites saved yet.</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast">✅ Copied to clipboard!</div>
+
+  <script>
+  /* ═══════════════════════════════════════════════════════════
+     DATA: CATEGORIES & UNITS
+  ═══════════════════════════════════════════════════════════ */
+  const CATEGORIES = [
+    {
+      id:'length', name:'Length', icon:'📏', sub:'Meter, Foot, Mile…',
+      units:[
+        {label:'Kilometer (km)',    value:'km',    factor:1000},
+        {label:'Meter (m)',         value:'m',     factor:1},
+        {label:'Centimeter (cm)',   value:'cm',    factor:0.01},
+        {label:'Millimeter (mm)',   value:'mm',    factor:0.001},
+        {label:'Micrometer (µm)',   value:'µm',    factor:0.000001},
+        {label:'Mile (mi)',         value:'mi',    factor:1609.344},
+        {label:'Yard (yd)',         value:'yd',    factor:0.9144},
+        {label:'Foot (ft)',         value:'ft',    factor:0.3048},
+        {label:'Inch (in)',         value:'in',    factor:0.0254},
+        {label:'Nautical Mile',     value:'nmi',   factor:1852},
+        {label:'Light Year (ly)',   value:'ly',    factor:9.461e15},
+        {label:'Astronomical Unit', value:'au',    factor:1.496e11},
+      ]
+    },
+    {
+      id:'weight', name:'Weight', icon:'⚖️', sub:'Kilogram, Pound, Ounce…',
+      units:[
+        {label:'Tonne (t)',         value:'t',     factor:1000000},
+        {label:'Kilogram (kg)',     value:'kg',    factor:1000},
+        {label:'Gram (g)',          value:'g',     factor:1},
+        {label:'Milligram (mg)',    value:'mg',    factor:0.001},
+        {label:'Microgram (µg)',    value:'µg',    factor:0.000001},
+        {label:'Pound (lb)',        value:'lb',    factor:453.592},
+        {label:'Ounce (oz)',        value:'oz',    factor:28.3495},
+        {label:'Stone (st)',        value:'st',    factor:6350.29},
+        {label:'Long Ton',          value:'lton',  factor:1016046.91},
+        {label:'Short Ton',         value:'ston',  factor:907184.74},
+        {label:'Carat (ct)',        value:'ct',    factor:0.2},
+      ]
+    },
+    {
+      id:'temperature', name:'Temperature', icon:'🌡️', sub:'Celsius, Fahrenheit, Kelvin…',
+      type:'temp',
+      units:[
+        {label:'Celsius (°C)',     value:'C'},
+        {label:'Fahrenheit (°F)',  value:'F'},
+        {label:'Kelvin (K)',       value:'K'},
+        {label:'Rankine (°R)',     value:'R'},
+        {label:'Delisle (°De)',    value:'De'},
+        {label:'Newton (°N)',      value:'N'},
+        {label:'Réaumur (°Ré)',    value:'Re'},
+        {label:'Rømer (°Rø)',      value:'Ro'},
+      ]
+    },
+    {
+      id:'area', name:'Area', icon:'🗺️', sub:'m², km², Acre, Hectare…',
+      units:[
+        {label:'Square Kilometer (km²)', value:'km2',   factor:1e6},
+        {label:'Square Meter (m²)',      value:'m2',    factor:1},
+        {label:'Square Centimeter',      value:'cm2',   factor:1e-4},
+        {label:'Square Millimeter',      value:'mm2',   factor:1e-6},
+        {label:'Hectare (ha)',           value:'ha',    factor:1e4},
+        {label:'Acre (ac)',              value:'ac',    factor:4046.856},
+        {label:'Square Mile (mi²)',      value:'mi2',   factor:2589988.11},
+        {label:'Square Yard (yd²)',      value:'yd2',   factor:0.836127},
+        {label:'Square Foot (ft²)',      value:'ft2',   factor:0.0929},
+        {label:'Square Inch (in²)',      value:'in2',   factor:0.000645},
+      ]
+    },
+    {
+      id:'volume', name:'Volume', icon:'🧪', sub:'Liter, Gallon, Cup…',
+      units:[
+        {label:'Cubic Meter (m³)',   value:'m3',    factor:1000},
+        {label:'Liter (L)',          value:'L',     factor:1},
+        {label:'Milliliter (mL)',    value:'mL',    factor:0.001},
+        {label:'Cubic Foot (ft³)',   value:'ft3',   factor:28.3168},
+        {label:'Cubic Inch (in³)',   value:'in3',   factor:0.016387},
+        {label:'US Gallon',          value:'gal',   factor:3.78541},
+        {label:'US Quart',           value:'qt',    factor:0.946353},
+        {label:'US Pint',            value:'pt',    factor:0.473176},
+        {label:'US Cup',             value:'cup',   factor:0.236588},
+        {label:'US Fluid Ounce',     value:'floz',  factor:0.0295735},
+        {label:'Imperial Gallon',    value:'igal',  factor:4.54609},
+        {label:'Imperial Pint',      value:'ipt',   factor:0.568261},
+        {label:'Tablespoon',         value:'tbsp',  factor:0.0147868},
+        {label:'Teaspoon',           value:'tsp',   factor:0.00492892},
+      ]
+    },
+    {
+      id:'time', name:'Time', icon:'⏱️', sub:'Second, Minute, Hour, Day…',
+      units:[
+        {label:'Millisecond (ms)',   value:'ms',    factor:0.001},
+        {label:'Second (s)',         value:'s',     factor:1},
+        {label:'Minute (min)',       value:'min',   factor:60},
+        {label:'Hour (hr)',          value:'hr',    factor:3600},
+        {label:'Day',                value:'day',   factor:86400},
+        {label:'Week',               value:'week',  factor:604800},
+        {label:'Month (avg)',        value:'mo',    factor:2629746},
+        {label:'Year',               value:'yr',    factor:31556952},
+        {label:'Decade',             value:'dec',   factor:315569520},
+        {label:'Century',            value:'cent',  factor:3155695200},
+      ]
+    },
+    {
+      id:'speed', name:'Speed', icon:'💨', sub:'km/h, mph, m/s, Knot…',
+      units:[
+        {label:'Meter/second (m/s)',   value:'ms',    factor:1},
+        {label:'Kilometer/hour (km/h)',value:'kmh',   factor:0.277778},
+        {label:'Mile/hour (mph)',      value:'mph',   factor:0.44704},
+        {label:'Knot (kn)',            value:'kn',    factor:0.514444},
+        {label:'Foot/second (ft/s)',   value:'fts',   factor:0.3048},
+        {label:'Mach (at sea level)',  value:'mach',  factor:340.29},
+        {label:'Speed of Light',       value:'c',     factor:299792458},
+      ]
+    },
+    {
+      id:'data', name:'Data Storage', icon:'💾', sub:'Byte, KB, MB, GB, TB…',
+      units:[
+        {label:'Bit (b)',             value:'b',     factor:0.125},
+        {label:'Byte (B)',            value:'B',     factor:1},
+        {label:'Kilobyte (KB)',       value:'KB',    factor:1024},
+        {label:'Megabyte (MB)',       value:'MB',    factor:1048576},
+        {label:'Gigabyte (GB)',       value:'GB',    factor:1073741824},
+        {label:'Terabyte (TB)',       value:'TB',    factor:1099511627776},
+        {label:'Petabyte (PB)',       value:'PB',    factor:1.126e15},
+        {label:'Kibibyte (KiB)',      value:'KiB',   factor:1024},
+        {label:'Mebibyte (MiB)',      value:'MiB',   factor:1048576},
+        {label:'Gibibyte (GiB)',      value:'GiB',   factor:1073741824},
+      ]
+    },
+    {
+      id:'currency', name:'Currency', icon:'💱', sub:'USD, EUR, GBP, JPY…',
+      type:'currency',
+      units:[
+        {label:'US Dollar (USD)',        value:'USD',   factor:1},
+        {label:'Euro (EUR)',             value:'EUR',   factor:1.08},
+        {label:'British Pound (GBP)',    value:'GBP',   factor:1.27},
+        {label:'Japanese Yen (JPY)',     value:'JPY',   factor:0.0067},
+        {label:'Chinese Yuan (CNY)',     value:'CNY',   factor:0.138},
+        {label:'Canadian Dollar (CAD)',  value:'CAD',   factor:0.74},
+        {label:'Australian Dollar (AUD)',value:'AUD',   factor:0.65},
+        {label:'Swiss Franc (CHF)',      value:'CHF',   factor:1.13},
+        {label:'Indian Rupee (INR)',     value:'INR',   factor:0.012},
+        {label:'South Korean Won (KRW)',value:'KRW',   factor:0.00075},
+        {label:'Brazilian Real (BRL)',   value:'BRL',   factor:0.20},
+        {label:'Mexican Peso (MXN)',     value:'MXN',   factor:0.058},
+        {label:'Singapore Dollar (SGD)',value:'SGD',   factor:0.74},
+        {label:'Norwegian Krone (NOK)', value:'NOK',   factor:0.094},
+        {label:'Swedish Krona (SEK)',    value:'SEK',   factor:0.095},
+        {label:'Turkish Lira (TRY)',     value:'TRY',   factor:0.031},
+        {label:'Saudi Riyal (SAR)',      value:'SAR',   factor:0.267},
+        {label:'UAE Dirham (AED)',       value:'AED',   factor:0.272},
+        {label:'Egyptian Pound (EGP)',   value:'EGP',   factor:0.020},
+        {label:'Russian Ruble (RUB)',    value:'RUB',   factor:0.011},
+      ]
+    },
+    {
+      id:'energy', name:'Energy', icon:'⚡', sub:'Joule, Calorie, kWh…',
+      units:[
+        {label:'Joule (J)',          value:'J',     factor:1},
+        {label:'Kilojoule (kJ)',     value:'kJ',    factor:1000},
+        {label:'Megajoule (MJ)',     value:'MJ',    factor:1e6},
+        {label:'Calorie (cal)',      value:'cal',   factor:4.184},
+        {label:'Kilocalorie (kcal)', value:'kcal',  factor:4184},
+        {label:'Watt-hour (Wh)',     value:'Wh',    factor:3600},
+        {label:'Kilowatt-hour (kWh)',value:'kWh',   factor:3600000},
+        {label:'Megawatt-hour (MWh)',value:'MWh',   factor:3.6e9},
+        {label:'BTU',                value:'BTU',   factor:1055.06},
+        {label:'Foot-pound (ft·lb)', value:'ftlb',  factor:1.35582},
+        {label:'Electronvolt (eV)',  value:'eV',    factor:1.602e-19},
+        {label:'Therm',              value:'therm', factor:1.055e8},
+      ]
+    },
+  ];
+
+  /* ═══════════════════════════════════════════════════════════
+     STATE
+  ═══════════════════════════════════════════════════════════ */
+  let activeCat = CATEGORIES[0];
+  let recentList = JSON.parse(localStorage.getItem('cx_recent') || '[]');
+  let favList    = JSON.parse(localStorage.getItem('cx_favs')   || '[]');
+  let lastResult = null;
+  let isDark     = localStorage.getItem('cx_theme') === 'dark';
+
+  /* ═══════════════════════════════════════════════════════════
+     THEME
+  ═══════════════════════════════════════════════════════════ */
+  function toggleTheme(){
+    isDark = !isDark;
+    document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    localStorage.setItem('cx_theme', isDark ? 'dark' : 'light');
+  }
+  if(isDark){ document.body.setAttribute('data-theme','dark'); }
+
+  /* ═══════════════════════════════════════════════════════════
+     RENDER CATEGORIES
+  ═══════════════════════════════════════════════════════════ */
+  function renderCategories(filter=''){
+    const wrap = document.getElementById('catScroll');
+    wrap.innerHTML = '';
+    const filtered = CATEGORIES.filter(c =>
+      c.name.toLowerCase().includes(filter.toLowerCase()) ||
+      c.id.toLowerCase().includes(filter.toLowerCase())
+    );
+    filtered.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'cat-btn' + (cat.id===activeCat.id ? ' active':'');
+      btn.innerHTML = `<span class="cat-icon">${cat.icon}</span> ${cat.name}`;
+      btn.onclick = () => selectCategory(cat.id);
+      wrap.appendChild(btn);
+    });
+  }
+
+  function filterCategories(val){
+    renderCategories(val);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     SELECT CATEGORY
+  ═══════════════════════════════════════════════════════════ */
+  function selectCategory(id){
+    activeCat = CATEGORIES.find(c=>c.id===id);
+    renderCategories(document.getElementById('globalSearch').value);
+    document.getElementById('cardIcon').textContent = activeCat.icon;
+    document.getElementById('cardTitle').textContent = activeCat.name;
+    document.getElementById('cardSub').textContent = activeCat.sub;
+
+    // Currency note
+    const note = document.getElementById('currencyNote');
+    note.style.display = activeCat.type==='currency' ? 'flex' : 'none';
+
+    populateSelects();
+    clearResult();
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     POPULATE SELECT DROPDOWNS
+  ═══════════════════════════════════════════════════════════ */
+  function populateSelects(){
+    const from = document.getElementById('fromUnit');
+    const to   = document.getElementById('toUnit');
+    from.innerHTML = '';
+    to.innerHTML   = '';
+    activeCat.units.forEach((u,i) => {
+      const o1 = new Option(u.label, u.value);
+      const o2 = new Option(u.label, u.value);
+      from.add(o1); to.add(o2);
+    });
+    to.selectedIndex = Math.min(1, activeCat.units.length-1);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     TEMPERATURE CONVERSION
+  ═══════════════════════════════════════════════════════════ */
+  function convertTemp(val, from, to){
+    // To Celsius first
+    let celsius;
+    switch(from){
+      case 'C':  celsius = val; break;
+      case 'F':  celsius = (val-32)*5/9; break;
+      case 'K':  celsius = val-273.15; break;
+      case 'R':  celsius = (val-491.67)*5/9; break;
+      case 'De': celsius = 100-(val*2/3); break;
+      case 'N':  celsius = val*100/33; break;
+      case 'Re': celsius = val*5/4; break;
+      case 'Ro': celsius = (val-7.5)*40/21; break;
+    }
+    // Celsius to target
+    switch(to){
+      case 'C':  return celsius;
+      case 'F':  return celsius*9/5+32;
+      case 'K':  return celsius+273.15;
+      case 'R':  return (celsius+273.15)*9/5;
+      case 'De': return (100-celsius)*3/2;
+      case 'N':  return celsius*33/100;
+      case 'Re': return celsius*4/5;
+      case 'Ro': return celsius*21/40+7.5;
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     MAIN CONVERT
+  ═══════════════════════════════════════════════════════════ */
+  function convert(){
+    const input = parseFloat(document.getElementById('inputVal').value);
+    if(isNaN(input)){ return null; }
+
+    const fromVal = document.getElementById('fromUnit').value;
+    const toVal   = document.getElementById('toUnit').value;
+
+    if(fromVal === toVal) return { result: input, from: fromVal, to: toVal };
+
+    let result;
+
+    if(activeCat.type === 'temp'){
+      result = convertTemp(input, fromVal, toVal);
+    } else {
+      const fromUnit = activeCat.units.find(u=>u.value===fromVal);
+      const toUnit   = activeCat.units.find(u=>u.value===toVal);
+      // Convert to base then to target
+      const base = input * fromUnit.factor;
+      result = base / toUnit.factor;
+    }
+
+    return { result, from: fromVal, to: toVal, input };
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     FORMAT NUMBER
+  ═══════════════════════════════════════════════════════════ */
+  function formatNum(n){
+    if(n === undefined || n === null || isNaN(n)) return '—';
+    const abs = Math.abs(n);
+    if(abs === 0) return '0';
+    if(abs >= 1e15 || (abs < 1e-6 && abs > 0)) return n.toExponential(4);
+    if(abs >= 1000) return parseFloat(n.toFixed(6)).toLocaleString('en-US', {maximumFractionDigits:4});
+    return parseFloat(n.toPrecision(8)).toString();
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     SHOW RESULT
+  ═══════════════════════════════════════════════════════════ */
+  function showResult(data){
+    if(!data) return;
+    const { result, from, to, input } = data;
+    const formatted = formatNum(result);
+
+    const fromLabel = activeCat.units.find(u=>u.value===from)?.label || from;
+    const toLabel   = activeCat.units.find(u=>u.value===to)?.label   || to;
+
+    document.getElementById('resultPlaceholder').style.display = 'none';
+    document.getElementById('resultDisplay').style.display     = 'block';
+    document.getElementById('resultValue').textContent = formatted;
+    document.getElementById('resultUnit').textContent  = `${toLabel}`;
+    document.getElementById('copyBtn').style.display   = 'flex';
+    document.getElementById('outputVal').value = parseFloat(parseFloat(result).toPrecision(10));
+
+    // Formula note
+    let note = '';
+    if(activeCat.type==='temp'){
+      note = `${input} ${from} → ${formatted} ${to}`;
+    } else {
+      const fu = activeCat.units.find(u=>u.value===from);
+      const tu = activeCat.units.find(u=>u.value===to);
+      if(fu && tu){
+        note = `1 ${from} = ${formatNum(fu.factor/tu.factor)} ${to}`;
+      }
+    }
+    document.getElementById('formulaNote').textContent = note;
+
+    lastResult = { result: formatted, fromLabel, toLabel, catName: activeCat.name, catIcon: activeCat.icon, input, from, to };
+    document.getElementById('resultBox').classList.add('pop');
+    setTimeout(()=>document.getElementById('resultBox').classList.remove('pop'), 400);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     REALTIME / BUTTON CONVERT
+  ═══════════════════════════════════════════════════════════ */
+  function realtimeConvert(){
+    const data = convert();
+    if(data) showResult(data);
+    else clearResult();
+  }
+
+  function doConvert(){
+    const data = convert();
+    if(!data){ showToast('⚠️ Please enter a valid number!'); return; }
+    showResult(data);
+    saveRecent(lastResult);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     CLEAR
+  ═══════════════════════════════════════════════════════════ */
+  function clearAll(){
+    document.getElementById('inputVal').value  = '';
+    document.getElementById('outputVal').value = '';
+    clearResult();
+    document.getElementById('formulaNote').textContent = '';
+  }
+
+  function clearResult(){
+    document.getElementById('resultPlaceholder').style.display = 'block';
+    document.getElementById('resultDisplay').style.display     = 'none';
+    document.getElementById('copyBtn').style.display           = 'none';
+    lastResult = null;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     SWAP
+  ═══════════════════════════════════════════════════════════ */
+  function swapUnits(){
+    const from = document.getElementById('fromUnit');
+    const to   = document.getElementById('toUnit');
+    const fv = from.value, tv = to.value;
+    from.value = tv; to.value = fv;
+
+    // Swap input/output values
+    const inp = document.getElementById('inputVal').value;
+    const out = document.getElementById('outputVal').value;
+    if(out && out !== ''){ document.getElementById('inputVal').value = out; }
+    realtimeConvert();
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     COPY
+  ═══════════════════════════════════════════════════════════ */
+  function copyResult(){
+    if(!lastResult) return;
+    const text = `${lastResult.input} ${lastResult.fromLabel} = ${lastResult.result} ${lastResult.toLabel}`;
+    navigator.clipboard.writeText(text).then(()=>{
+      showToast('📋 Copied to clipboard!');
+    }).catch(()=>{
+      showToast('❌ Could not copy');
+    });
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     TOAST
+  ═══════════════════════════════════════════════════════════ */
+  let toastTimer;
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 2500);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     RECENT CONVERSIONS
+  ═══════════════════════════════════════════════════════════ */
+  function saveRecent(data){
+    if(!data) return;
+    const entry = {
+      id: Date.now(),
+      catId: activeCat.id,
+      catIcon: data.catIcon,
+      catName: data.catName,
+      input: data.input,
+      from: data.from,
+      fromLabel: data.fromLabel,
+      result: data.result,
+      to: data.to,
+      toLabel: data.toLabel,
+    };
+    recentList = recentList.filter(r => !(r.catId===entry.catId && r.from===entry.from && r.to===entry.to && r.input===entry.input));
+    recentList.unshift(entry);
+    if(recentList.length > 10) recentList = recentList.slice(0,10);
+    localStorage.setItem('cx_recent', JSON.stringify(recentList));
+    renderRecent();
+  }
+
+  function renderRecent(){
+    const el = document.getElementById('recentList');
+    if(!recentList.length){
+      el.innerHTML = '<div class="empty-msg"><div class="empty-icon">🕐</div>No recent conversions yet.</div>';
+      return;
+    }
+    el.innerHTML = recentList.map(r => `
+      <div class="recent-item" onclick="loadEntry('${r.catId}','${r.from}','${r.to}',${r.input})">
+        <div class="ri-icon">${r.catIcon}</div>
+        <div class="ri-info">
+          <div class="ri-val">${r.input} ${r.from} → ${r.result} ${r.to}</div>
+          <div class="ri-meta">${r.catName}</div>
+        </div>
+        <div class="ri-actions">
+          <button class="ri-action" onclick="event.stopPropagation();removeRecent(${r.id})" title="Remove">🗑</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function removeRecent(id){
+    recentList = recentList.filter(r=>r.id!==id);
+    localStorage.setItem('cx_recent', JSON.stringify(recentList));
+    renderRecent();
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     FAVORITES
+  ═══════════════════════════════════════════════════════════ */
+  function toggleFavorite(){
+    if(!lastResult){ showToast('⚠️ Convert something first!'); return; }
+    const entry = {
+      id: Date.now(),
+      catId: activeCat.id,
+      catIcon: lastResult.catIcon,
+      catName: lastResult.catName,
+      input: lastResult.input,
+      from: lastResult.from,
+      fromLabel: lastResult.fromLabel,
+      result: lastResult.result,
+      to: lastResult.to,
+      toLabel: lastResult.toLabel,
+    };
+    const exists = favList.find(f=>f.catId===entry.catId && f.from===entry.from && f.to===entry.to && f.input===entry.input);
+    if(exists){
+      favList = favList.filter(f=>f.id!==exists.id);
+      showToast('💔 Removed from favorites');
+      document.getElementById('favBtn').classList.remove('active');
+    } else {
+      favList.unshift(entry);
+      if(favList.length > 20) favList = favList.slice(0,20);
+      showToast('⭐ Added to favorites!');
+      document.getElementById('favBtn').classList.add('active');
+    }
+    localStorage.setItem('cx_favs', JSON.stringify(favList));
+    renderFavs();
+  }
+
+  function renderFavs(){
+    const el = document.getElementById('favList');
+    if(!favList.length){
+      el.innerHTML = '<div class="empty-msg"><div class="empty-icon">⭐</div>No favorites saved yet.</div>';
+      return;
+    }
+    el.innerHTML = favList.map(f => `
+      <div class="fav-item" onclick="loadEntry('${f.catId}','${f.from}','${f.to}',${f.input})">
+        <div class="ri-icon">${f.catIcon}</div>
+        <div class="ri-info">
+          <div class="ri-val">${f.input} ${f.from} → ${f.result} ${f.to}</div>
+          <div class="ri-meta">${f.catName}</div>
+        </div>
+        <div class="ri-actions">
+          <button class="ri-action" onclick="event.stopPropagation();removeFav(${f.id})" title="Remove">🗑</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function removeFav(id){
+    favList = favList.filter(f=>f.id!==id);
+    localStorage.setItem('cx_favs', JSON.stringify(favList));
+    renderFavs();
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     LOAD ENTRY (from recent/favs)
+  ═══════════════════════════════════════════════════════════ */
+  function loadEntry(catId, from, to, input){
+    selectCategory(catId);
+    setTimeout(()=>{
+      document.getElementById('fromUnit').value = from;
+      document.getElementById('toUnit').value   = to;
+      document.getElementById('inputVal').value = input;
+      realtimeConvert();
+    }, 50);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     INIT
+  ═══════════════════════════════════════════════════════════ */
+  function init(){
+    renderCategories();
+    populateSelects();
+    renderRecent();
+    renderFavs();
+  }
+
+  init();
+  </script>
+</body>
+</html>
